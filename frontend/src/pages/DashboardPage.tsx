@@ -32,7 +32,17 @@ export function DashboardPage() {
         api.get('/appointments').then(({ data }) => setAppointments(data.data))
       ];
       if (user?.role !== 'PATIENT') {
-        calls.push(api.get('/patients').then(({ data }) => setPatients(data.data)));
+        calls.push(api.get('/patients').then(async ({ data }) => {
+          setPatients(data.data);
+          if (user?.role === 'DOCTOR') {
+            const noteResponses = await Promise.allSettled(
+              data.data.map((patient: Patient) => api.get(`/clinical-notes/patient/${patient.id}`))
+            );
+            setNotes(noteResponses.flatMap((result) =>
+              result.status === 'fulfilled' ? result.value.data.data : []
+            ));
+          }
+        }));
       }
       if (user?.patientId) {
         calls.push(api.get(`/clinical-notes/patient/${user.patientId}`).then(({ data }) => setNotes(data.data)));
@@ -127,4 +137,3 @@ export function DashboardPage() {
     </div>
   );
 }
-

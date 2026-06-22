@@ -1,5 +1,12 @@
 # MediFlow AI
 
+![CI](https://github.com/Prathyusha2909/mediflow-ai/actions/workflows/ci.yml/badge.svg)
+![Node.js](https://img.shields.io/badge/Node.js-22-green)
+![React](https://img.shields.io/badge/React-19-blue)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
+![Prisma](https://img.shields.io/badge/Prisma-ORM-black)
+![Docker](https://img.shields.io/badge/Docker-Compose-blue)
+
 **AI-assisted clinical documentation and healthcare workflow platform**
 
 MediFlow AI is a full-stack platform where doctors manage appointments, patient records, prescriptions, and clinical notes while patients track visits and receive plain-language explanations of doctor-entered prescriptions. AI is intentionally limited to documentation assistance and patient communication.
@@ -238,30 +245,34 @@ npx prisma migrate deploy && npm start
 
 ## Screenshots
 
-Capture-ready views are implemented for:
+### Doctor dashboard
 
-- Doctor dashboard
-- Patient dashboard
-- Appointment management
-- Clinical notes and AI summary review
-- Prescription explanation
-- Admin audit log
+![Doctor dashboard](docs/screenshots/doctor-dashboard.png)
 
-Screenshot file checklist: [`docs/screenshots/README.md`](docs/screenshots/README.md)
+### Patient dashboard
 
-> Deployment screenshots should be added after the target database and public URLs are configured, so the README shows the real running build rather than mock images.
+![Patient dashboard](docs/screenshots/patient-dashboard.png)
+
+### AI-assisted clinical summary
+
+![Clinical summary](docs/screenshots/clinical-summary.png)
+
+### Patient-friendly prescription explanation
+
+![Prescription explanation](docs/screenshots/prescription-explanation.png)
+
+An additional administrator audit-log screenshot is available at
+[`docs/screenshots/audit-logs.png`](docs/screenshots/audit-logs.png).
 
 ## Demo video
 
-Recommended walkthrough:
+Watch the 60–90 second workflow demonstration:
 
-1. Sign in as a patient and book an appointment.
-2. Sign in as a doctor and confirm it.
-3. Create a clinical note and generate a structured summary.
-4. Create a prescription and generate its patient-friendly explanation.
-5. Sign in as admin and show the audit trail.
+**[▶ View the MediFlow AI demo video](docs/demo/mediflow-ai-demo.webm)**
 
-Demo video URL: _add the deployed walkthrough link here after recording._
+The walkthrough shows a patient booking an appointment, a doctor confirming it,
+creating a clinical note and AI-assisted summary, creating a prescription and
+patient-friendly explanation, and an administrator reviewing the audit trail.
 
 ## Project structure
 
