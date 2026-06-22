@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+*.log
+*.tsbuildinfo
+.DS_Store
+.idea/
+.vscode/
+backend/prisma/dev.db
+frontend/.vercel/
+frontend/vite.config.js
+frontend/vite.config.d.ts

@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  PATIENT
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  RESCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id           String     @id @default(uuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  doctor       Doctor?
+  patient      Patient?
+  auditLogs    AuditLog[]
+
+  @@map("users")
+}
+
+model Doctor {
+  id            String         @id @default(uuid())
+  userId        String         @unique
+  specialty     String
+  licenseNumber String?
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointments  Appointment[]
+  clinicalNotes ClinicalNote[]
+  prescriptions Prescription[]
+
+  @@map("doctors")
+}
+
+model Patient {
+  id                 String         @id @default(uuid())
+  userId             String?        @unique
+  createdByDoctorId  String?
+  name               String
+  age                Int?
+  gender             String?
+  phone              String?
+  medicalHistory     String?
+  allergies          String?
+  currentMedications String?
+  emergencyContact   String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  user               User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  appointments       Appointment[]
+  clinicalNotes      ClinicalNote[]
+  prescriptions      Prescription[]
+
+  @@index([createdByDoctorId])
+  @@map("patients")
+}
+
+model Appointment {
+  id        String            @id @default(uuid())
+  doctorId  String
+  patientId String
+  dateTime  DateTime
+  status    AppointmentStatus @default(PENDING)
+  reason    String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  doctor    Doctor            @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  patient   Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId, dateTime])
+  @@index([patientId, dateTime])
+  @@map("appointments")
+}
+
+model ClinicalNote {
+  id                   String      @id @default(uuid())
+  patientId            String
+  doctorId             String
+  rawNote              String
+  structuredSummary    String?
+  symptoms             String?
+  doctorObservation    String?
+  followUpQuestions    String?
+  patientExplanation   String?
+  disclaimer           String?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @updatedAt
+  patient              Patient     @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor               Doctor      @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  aiSummary             AiSummary?
+
+  @@index([patientId, createdAt])
+  @@map("clinical_notes")
+}
+
+model Prescription {
+  id                 String   @id @default(uuid())
+  patientId          String
+  doctorId           String
+  medicine            String
+  dosage              String
+  instructions        String
+  patientExplanation  String?
+  explanationDetails  Json?
+  disclaimer          String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  patient             Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor              Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, createdAt])
+  @@map("prescriptions")
+}
+
+model AiSummary {
+  id                         String       @id @default(uuid())
+  clinicalNoteId             String       @unique
+  summary                    String
+  symptoms                   Json
+  doctorObservations         Json
+  followUpQuestions          Json
+  patientFriendlyExplanation String
+  disclaimer                 String
+  provider                   String
+  model                      String
+  createdAt                  DateTime     @default(now())
+  clinicalNote               ClinicalNote @relation(fields: [clinicalNoteId], references: [id], onDelete: Cascade)
+
+  @@map("ai_summaries")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  entity    String?
+  entityId  String?
+  ipAddress String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt])
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
+

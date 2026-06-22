@@ -1,0 +1,129 @@
+{
+  "info": {
+    "_postman_id": "5ba43b82-c371-4ce3-9a2f-6e64fa66b83e",
+    "name": "MediFlow AI API",
+    "description": "API collection for the AI-assisted clinical documentation and healthcare workflow platform.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api" },
+    { "key": "token", "value": "" },
+    { "key": "patientId", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "clinicalNoteId", "value": "" },
+    { "key": "prescriptionId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dr. Maya Patel\",\n  \"email\": \"maya@example.com\",\n  \"password\": \"StrongPass123!\",\n  \"role\": \"DOCTOR\",\n  \"specialty\": \"General Medicine\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["const body = pm.response.json();", "if (body.data?.token) pm.collectionVariables.set('token', body.data.token);"] }
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"doctor@mediflow.dev\",\n  \"password\": \"Demo123!\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Current user",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "Patients",
+      "item": [
+        {
+          "name": "Create patient",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"age\": 31,\n  \"gender\": \"Non-binary\",\n  \"phone\": \"+1 555 010 2020\",\n  \"medicalHistory\": \"No major history\",\n  \"allergies\": \"Penicillin\",\n  \"currentMedications\": \"None\",\n  \"emergencyContact\": \"+1 555 010 2021\"\n}" },
+            "url": "{{baseUrl}}/patients"
+          }
+        },
+        { "name": "List patients", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/patients" } },
+        { "name": "Get patient", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/patients/{{patientId}}" } }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Book appointment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"patientId\": \"{{patientId}}\",\n  \"dateTime\": \"2027-01-15T10:30:00.000Z\",\n  \"reason\": \"Follow-up consultation\"\n}" },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        { "name": "List appointments", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/appointments" } },
+        {
+          "name": "Confirm appointment",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"status\": \"CONFIRMED\" }" },
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clinical notes",
+      "item": [
+        {
+          "name": "Create clinical note",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"rawNote\": \"Patient reports fever for 3 days, dry cough, body pain, no breathing difficulty, mild throat irritation.\"\n}" },
+            "url": "{{baseUrl}}/clinical-notes"
+          }
+        },
+        { "name": "Patient notes", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/clinical-notes/patient/{{patientId}}" } },
+        { "name": "Generate summary", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/clinical-notes/{{clinicalNoteId}}/generate-summary" } }
+      ]
+    },
+    {
+      "name": "Prescriptions",
+      "item": [
+        {
+          "name": "Create prescription",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"medicine\": \"Paracetamol\",\n  \"dosage\": \"500mg\",\n  \"instructions\": \"After food, twice daily for 3 days\"\n}" },
+            "url": "{{baseUrl}}/prescriptions"
+          }
+        },
+        { "name": "Patient prescriptions", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/prescriptions/patient/{{patientId}}" } },
+        { "name": "Explain prescription", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/prescriptions/{{prescriptionId}}/explain" } }
+      ]
+    },
+    {
+      "name": "Administration",
+      "item": [
+        { "name": "Audit logs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/audit-logs" } }
+      ]
+    }
+  ]
+}
+
